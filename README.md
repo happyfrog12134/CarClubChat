@@ -1,12 +1,12 @@
-# CarClubChat
+# Frog AI
 
-A browser-only car club chat demo with local username-and-password accounts and channels.
+A friendly chatbot prototype with sample responses and a polished conversation interface.
 
 ## Publish with GitHub Pages
 
 The GitHub Actions workflow publishes the contents of `public/` whenever changes are pushed to `main`. Enable **Settings → Pages → Build and deployment → GitHub Actions** in the repository to activate publishing.
 
-Accounts use a username and password; no email address is requested. Accounts and messages are stored only in the browser's local storage. They do not sync across browsers or devices, and clearing browser data removes them. Passwords are stored as salted PBKDF2 hashes; this is a demo, not server-backed account security.
+This is a front-end demo: it does not connect to ChatGPT or any AI service. Sample replies demonstrate the chat flow. Conversation history is saved only in the current browser and does not sync across devices.
 
 For local testing, serve the `public/` directory with any static web server. For example:
 

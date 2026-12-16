@@ -1,272 +1,185 @@
-const authView = document.querySelector("#auth-view");
-const chatView = document.querySelector("#chat-view");
-const authForm = document.querySelector("#auth-form");
-const signupTab = document.querySelector("#signup-tab");
-const loginTab = document.querySelector("#login-tab");
-const signupFields = document.querySelector("#signup-fields");
-const loginFields = document.querySelector("#login-fields");
-const authError = document.querySelector("#auth-error");
-const authSubmit = document.querySelector("#auth-submit");
-const authTitle = document.querySelector("#auth-title");
+const welcome = document.querySelector("#welcome");
+const messagesPanel = document.querySelector("#messages");
+const chatScroll = document.querySelector("#chat-scroll");
 const messageForm = document.querySelector("#message-form");
 const messageInput = document.querySelector("#message-input");
-const messageError = document.querySelector("#message-error");
-const messagesElement = document.querySelector("#messages");
+const sendButton = document.querySelector("#send-button");
+const newChatButton = document.querySelector("#new-chat");
+const demoNote = document.querySelector("#demo-note");
+const conversationKey = "frog_ai_demo_conversation_v1";
 
-const ACCOUNTS_KEY = "carclubchat_accounts_v1";
-const SESSION_KEY = "carclubchat_session_v1";
-const MESSAGES_KEY = "carclubchat_messages_v1";
-const PASSWORD_ITERATIONS = 120000;
-
-let mode = "signup";
-let currentUser = null;
-let currentChannel = "general";
-
-function readStorage(key, fallback) {
-  const stored = localStorage.getItem(key);
-  return stored === null ? fallback : JSON.parse(stored);
-}
-
-function writeStorage(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}
-
-function setMode(nextMode) {
-  mode = nextMode;
-  const isSignup = mode === "signup";
-  signupTab.classList.toggle("active", isSignup);
-  loginTab.classList.toggle("active", !isSignup);
-  signupTab.setAttribute("aria-selected", String(isSignup));
-  loginTab.setAttribute("aria-selected", String(!isSignup));
-  signupFields.hidden = !isSignup;
-  loginFields.hidden = isSignup;
-  signupFields.querySelectorAll("input").forEach((input) => { input.required = isSignup; });
-  loginFields.querySelector("input").required = !isSignup;
-  authSubmit.textContent = isSignup ? "Create account" : "Sign in";
-  authTitle.textContent = isSignup ? "Join the conversation" : "Welcome back";
-  authError.textContent = "";
-  authForm.elements.password.autocomplete = isSignup ? "new-password" : "current-password";
-  authForm.elements.password.placeholder = isSignup ? "At least 8 characters" : "Your password";
-}
-
-function passwordHash(password, salt) {
-  return crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"])
-    .then((key) => crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt, iterations: PASSWORD_ITERATIONS, hash: "SHA-256" },
-      key,
-      256,
-    ))
-    .then((bits) => Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, "0")).join(""));
-}
-
-function randomSalt() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function hexBytes(hex) {
-  return new Uint8Array(hex.match(/.{2}/g).map((part) => Number.parseInt(part, 16)));
-}
-
-async function createAccount({ username, password }) {
-  const accounts = readStorage(ACCOUNTS_KEY, []);
-  const cleanUsername = String(username ?? "").trim();
-  const cleanPassword = String(password ?? "");
-  const usernameKey = cleanUsername.toLowerCase();
-  if (!/^[a-zA-Z0-9_]{3,24}$/.test(cleanUsername)) {
-    throw new Error("Username must be 3-24 characters and contain only letters, numbers, or underscores.");
-  }
-  if (cleanPassword.length < 8) throw new Error("Password must be at least 8 characters.");
-  if (accounts.some((account) => account.usernameKey === usernameKey)) {
-    throw new Error("That username is already taken in this browser.");
-  }
-
-  const salt = randomSalt();
-  const account = {
-    id: crypto.randomUUID(),
-    username: cleanUsername,
-    usernameKey,
-    passwordSalt: salt,
-    passwordHash: await passwordHash(cleanPassword, hexBytes(salt)),
-  };
-  accounts.push(account);
-  writeStorage(ACCOUNTS_KEY, accounts);
-  writeStorage(SESSION_KEY, account.id);
-  return account;
-}
-
-async function signIn(identity, password) {
-  const identityKey = String(identity ?? "").trim().toLowerCase();
-  const cleanPassword = String(password ?? "");
-  const account = readStorage(ACCOUNTS_KEY, []).find(
-    (item) => item.usernameKey === identityKey,
-  );
-  if (!account || await passwordHash(cleanPassword, hexBytes(account.passwordSalt)) !== account.passwordHash) {
-    throw new Error("Invalid username or password.");
-  }
-  writeStorage(SESSION_KEY, account.id);
-  return account;
-}
-
-function showChat(account) {
-  currentUser = account;
-  authView.hidden = true;
-  chatView.hidden = false;
-  document.querySelector("#account-username").textContent = account.username;
-  document.querySelector("#account-avatar").textContent = account.username.slice(0, 1).toUpperCase();
-  renderMessages();
-}
-
-function showSignIn() {
-  currentUser = null;
-  chatView.hidden = true;
-  authView.hidden = false;
-  setMode("login");
-}
-
-function renderMessages() {
-  let allMessages;
+function readConversation() {
   try {
-    allMessages = readStorage(MESSAGES_KEY, []);
+    const stored = JSON.parse(localStorage.getItem(conversationKey) || "[]");
+    return Array.isArray(stored) ? stored : [];
   } catch {
-    messagesElement.replaceChildren();
-    messageError.textContent = "Saved messages could not be read from this browser.";
-    messageError.hidden = false;
-    return;
+    demoNote.textContent = "Saved conversation could not be read; starting a fresh chat.";
+    return [];
   }
-  messageError.hidden = true;
-  const channelMessages = allMessages.filter((message) => message.channel === currentChannel);
-  messagesElement.replaceChildren();
-
-  if (!channelMessages.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = `No messages in #${currentChannel} yet. Start the conversation!`;
-    messagesElement.append(empty);
-    return;
-  }
-
-  for (const message of channelMessages.slice(-100)) {
-    const item = document.createElement("article");
-    item.className = "message";
-
-    const avatar = document.createElement("div");
-    avatar.className = "message-avatar";
-    avatar.textContent = message.username.slice(0, 1).toUpperCase();
-
-    const body = document.createElement("div");
-    const meta = document.createElement("div");
-    meta.className = "message-meta";
-    const name = document.createElement("strong");
-    name.textContent = message.username;
-    const time = document.createElement("time");
-    time.dateTime = message.createdAt;
-    time.textContent = new Date(message.createdAt).toLocaleTimeString([], {
-      hour: "numeric",
-      minute: "2-digit",
-    });
-    meta.append(name, time);
-
-    const text = document.createElement("p");
-    text.className = "message-text";
-    text.textContent = message.text;
-    body.append(meta, text);
-    item.append(avatar, body);
-    messagesElement.append(item);
-  }
-  messagesElement.scrollTop = messagesElement.scrollHeight;
 }
 
-signupTab.addEventListener("click", () => setMode("signup"));
-loginTab.addEventListener("click", () => setMode("login"));
+let conversation = readConversation();
+let isResponding = false;
 
-authForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  authError.textContent = "";
-  authSubmit.disabled = true;
-  const form = new FormData(authForm);
+function saveConversation() {
   try {
-    const account = mode === "signup"
-      ? await createAccount({
-          username: form.get("username"),
-          password: form.get("password"),
-        })
-      : await signIn(form.get("identity"), form.get("password"));
-    showChat(account);
-  } catch (error) {
-    authError.textContent = error instanceof Error
-      ? error.message
-      : "Could not save your account in this browser.";
-  } finally {
-    authSubmit.disabled = false;
+    localStorage.setItem(conversationKey, JSON.stringify(conversation));
+    return true;
+  } catch {
+    demoNote.textContent = "Browser storage is unavailable; this conversation may not be saved after you leave.";
+    return false;
   }
+}
+
+function addMessage(role, text, createdAt = new Date().toISOString()) {
+  const article = document.createElement("article");
+  article.className = `message ${role}`;
+
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = role === "assistant" ? "🐸" : "●";
+
+  const body = document.createElement("div");
+  body.className = "message-body";
+  const meta = document.createElement("div");
+  meta.className = "message-meta";
+  const name = document.createElement("strong");
+  name.textContent = role === "assistant" ? "Frog AI" : "You";
+  const time = document.createElement("time");
+  time.dateTime = createdAt;
+  time.textContent = new Date(createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  meta.append(name, time);
+
+  const paragraph = document.createElement("p");
+  paragraph.className = "message-text";
+  paragraph.textContent = text;
+  body.append(meta, paragraph);
+  article.append(avatar, body);
+  messagesPanel.append(article);
+  return article;
+}
+
+function renderConversation() {
+  messagesPanel.replaceChildren();
+  const hasMessages = conversation.length > 0;
+  welcome.hidden = hasMessages;
+  messagesPanel.hidden = !hasMessages;
+  for (const message of conversation) {
+    if (message && (message.role === "user" || message.role === "assistant") && typeof message.text === "string") {
+      addMessage(message.role, message.text, message.createdAt);
+    }
+  }
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+}
+
+function makeDemoReply(prompt) {
+  const text = prompt.toLowerCase();
+  if (/\b(hi|hello|hey|hiya)\b/.test(text)) {
+    return "Hey there! 🐸 Glad you hopped by. What would you like to chat about?";
+  }
+  if (text.includes("what can you") || text.includes("help me")) {
+    return "I’m a friendly Frog AI demo. I can show you the chat experience, share a sample fun fact, or help you brainstorm. My replies are examples for now—not generated by ChatGPT.";
+  }
+  if (text.includes("fun fact") || text.includes("fact")) {
+    return "Frogs absorb water through their skin instead of drinking it. Nature came up with some pretty neat shortcuts!";
+  }
+  if (text.includes("brainstorm") || text.includes("weekend") || text.includes("idea")) {
+    return "A few ideas to get you started: take a scenic walk, try a new recipe, visit somewhere nearby you’ve never been, or invite a friend for a no-plans afternoon. Tell me what you enjoy and I can help shape the list.";
+  }
+  if (text.includes("frog ai")) {
+    return "That’s me! I’m Frog AI, a friendly chatbot prototype. This version runs entirely in your browser and uses sample replies, so your messages stay on this device.";
+  }
+  if (text.includes("joke")) {
+    return "Why are frogs so happy? They eat whatever bugs them. 🐸";
+  }
+  return `Thanks for sharing that! I’m Frog AI’s demo, so I can’t generate an original answer yet. Your message is saved in this browser. Try asking for a fun fact or a brainstorming idea.`;
+}
+
+function showTyping() {
+  const article = document.createElement("article");
+  article.className = "message assistant";
+  article.id = "typing-indicator";
+  article.setAttribute("aria-label", "Frog AI is thinking");
+
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = "🐸";
+  const body = document.createElement("div");
+  body.className = "message-body";
+  const meta = document.createElement("div");
+  meta.className = "message-meta";
+  const name = document.createElement("strong");
+  name.textContent = "Frog AI";
+  meta.append(name);
+  const dots = document.createElement("div");
+  dots.className = "typing-dots";
+  dots.innerHTML = "<span></span><span></span><span></span>";
+  body.append(meta, dots);
+  article.append(avatar, body);
+  messagesPanel.append(article);
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+}
+
+function resizeInput() {
+  messageInput.style.height = "auto";
+  messageInput.style.height = `${Math.min(messageInput.scrollHeight, 160)}px`;
+}
+
+async function sendMessage(text) {
+  const prompt = text.trim();
+  if (!prompt || isResponding) return;
+
+  conversation.push({ role: "user", text: prompt, createdAt: new Date().toISOString() });
+  saveConversation();
+  messageInput.value = "";
+  resizeInput();
+  renderConversation();
+
+  isResponding = true;
+  sendButton.disabled = true;
+  showTyping();
+
+  await new Promise((resolve) => setTimeout(resolve, 650));
+  document.querySelector("#typing-indicator")?.remove();
+  conversation.push({ role: "assistant", text: makeDemoReply(prompt), createdAt: new Date().toISOString() });
+  saveConversation();
+  renderConversation();
+  isResponding = false;
+  sendButton.disabled = !messageInput.value.trim();
+  messageInput.focus();
+}
+
+messageInput.addEventListener("input", () => {
+  resizeInput();
+  sendButton.disabled = !messageInput.value.trim() || isResponding;
 });
 
-document.querySelector("#logout-button").addEventListener("click", () => {
-  localStorage.removeItem(SESSION_KEY);
-  showSignIn();
-});
-
-document.querySelectorAll(".channel").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".channel").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    currentChannel = button.dataset.channel;
-    document.querySelector("#channel-title").textContent = `# ${currentChannel}`;
-    messageInput.placeholder = `Message #${currentChannel}`;
-    messageError.hidden = true;
-    renderMessages();
-  });
+messageInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage(messageInput.value);
+  }
 });
 
 messageForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const text = messageInput.value.trim();
-  if (!text || !currentUser) return;
-  messageError.hidden = true;
-  try {
-    const allMessages = readStorage(MESSAGES_KEY, []);
-    allMessages.push({
-      id: crypto.randomUUID(),
-      channel: currentChannel,
-      text,
-      userId: currentUser.id,
-      username: currentUser.username,
-      createdAt: new Date().toISOString(),
-    });
-    writeStorage(MESSAGES_KEY, allMessages.slice(-5000));
-    messageInput.value = "";
-    renderMessages();
-  } catch {
-    messageError.textContent = "Could not save the message in this browser. Check available storage space.";
-    messageError.hidden = false;
-  }
+  sendMessage(messageInput.value);
 });
 
-window.addEventListener("storage", (event) => {
-  if (event.key === MESSAGES_KEY && currentUser) renderMessages();
+document.querySelectorAll(".suggestion").forEach((button) => {
+  button.addEventListener("click", () => sendMessage(button.dataset.prompt || ""));
 });
 
-function initialize() {
-  try {
-    if (!crypto.subtle) throw new Error("Secure browser storage is unavailable. Open this site over HTTPS.");
-    const sessionId = localStorage.getItem(SESSION_KEY);
-    if (sessionId) {
-      const account = readStorage(ACCOUNTS_KEY, []).find((item) => item.id === sessionId);
-      if (account) {
-        showChat(account);
-        return;
-      }
-      localStorage.removeItem(SESSION_KEY);
-    }
-    setMode("signup");
-    authView.hidden = false;
-    chatView.hidden = true;
-  } catch (error) {
-    authError.textContent = error instanceof Error
-      ? error.message
-      : "Could not read this browser's saved account.";
-  }
-}
+newChatButton.addEventListener("click", () => {
+  conversation = [];
+  saveConversation();
+  renderConversation();
+  messageInput.value = "";
+  resizeInput();
+  sendButton.disabled = true;
+  messageInput.focus();
+});
 
-initialize();
+renderConversation();

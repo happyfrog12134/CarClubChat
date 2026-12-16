@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b1018" />
-    <meta name="description" content="A cozy corner for car clubs to talk cars and share plans." />
-    <title>CarClubChat</title>
+    <meta name="theme-color" content="#f5f8f2" />
+    <meta name="description" content="Meet Frog AI, a friendly chatbot demo." />
+    <title>Frog AI</title>
     <link rel="icon" href="data:," />
     <base href="/" />
     <script>
@@ -13,91 +13,92 @@
         document.querySelector("base").href = "/CarClubChat/";
       }
     </script>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=frog-ai-1" />
   </head>
   <body>
-    <main id="app">
-      <section class="auth-layout" id="auth-view">
-        <div class="brand-panel">
-          <div class="brand-mark" aria-hidden="true">CC</div>
-          <p class="eyebrow">YOUR CLUB, YOUR CORNER</p>
-          <h1>Cars bring us<br />together.</h1>
-          <p class="brand-description">Swap stories, talk builds, and make plans with the people who love the drive as much as you do.</p>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Frog AI menu">
+        <a class="brand" href="./" aria-label="Frog AI home">
+          <span class="frog-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="presentation">
+              <path d="M11 20a7 7 0 0 1 14 0m-2-2a7 7 0 0 1 14 0" />
+              <path d="M8 25c0-2 2-4 5-4h22c3 0 5 2 5 5 0 8-7 14-16 14S8 34 8 26v-1Z" />
+              <circle cx="17" cy="27" r="1.8" class="eye" />
+              <circle cx="31" cy="27" r="1.8" class="eye" />
+              <path d="M19 33c3 2 7 2 10 0" class="smile" />
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>Frog AI</strong><small>your friendly assistant</small></span>
+        </a>
+
+        <button class="new-chat" id="new-chat" type="button">
+          <span aria-hidden="true">＋</span> New chat
+        </button>
+
+        <div class="sidebar-caption">YOUR SPACE</div>
+        <button class="history-item active" type="button" aria-current="page">
+          <span aria-hidden="true">◌</span> Current conversation
+        </button>
+
+        <div class="sidebar-bottom">
+          <div class="demo-card">
+            <span class="demo-card-icon" aria-hidden="true">✦</span>
+            <div><strong>Demo mode</strong><p>Sample replies, saved in this browser.</p></div>
+          </div>
+          <a class="github-link" href="https://github.com/happyfrog12134/CarClubChat" target="_blank" rel="noreferrer">
+            <span aria-hidden="true">↗</span> About this project
+          </a>
+        </div>
+      </aside>
+
+      <section class="main-panel" aria-label="Frog AI conversation">
+        <header class="topbar">
+          <div class="mobile-brand">
+            <span class="frog-mark mini" aria-hidden="true">🐸</span>
+            <strong>Frog AI</strong>
+          </div>
+          <div class="demo-pill"><span></span> Prototype</div>
+        </header>
+
+        <div class="chat-scroll" id="chat-scroll">
+          <section class="welcome" id="welcome">
+            <div class="welcome-frog" aria-hidden="true">
+              <svg viewBox="0 0 88 88" role="presentation">
+                <ellipse cx="44" cy="54" rx="30" ry="25" />
+                <circle cx="26" cy="27" r="15" />
+                <circle cx="62" cy="27" r="15" />
+                <ellipse cx="26" cy="29" rx="5" ry="7" class="pupil" />
+                <ellipse cx="62" cy="29" rx="5" ry="7" class="pupil" />
+                <path d="M31 58c8 7 18 7 26 0" class="mouth" />
+                <circle cx="17" cy="52" r="4" class="blush" />
+                <circle cx="71" cy="52" r="4" class="blush" />
+              </svg>
+            </div>
+            <p class="welcome-eyebrow">A LITTLE HELP, A LOT OF HEART</p>
+            <h1>Hi there, I’m Frog.</h1>
+            <p class="welcome-copy">Your friendly corner for questions, ideas, and curious little thoughts.</p>
+            <div class="suggestions" aria-label="Try asking">
+              <button type="button" class="suggestion" data-prompt="What can you help me with?"><span>✦</span> What can you help me with?</button>
+              <button type="button" class="suggestion" data-prompt="Tell me a fun fact."><span>☼</span> Tell me a fun fact</button>
+              <button type="button" class="suggestion" data-prompt="Help me brainstorm a fun weekend."><span>↗</span> Help me brainstorm</button>
+            </div>
+          </section>
+          <section class="messages" id="messages" aria-live="polite" aria-label="Conversation messages" hidden></section>
         </div>
 
-        <div class="auth-panel">
-          <form class="auth-card" id="auth-form">
-            <div class="auth-heading">
-              <p class="auth-kicker">MEMBER ACCESS</p>
-              <h2 id="auth-title">Join the conversation</h2>
-            </div>
-            <div class="tabs" role="tablist" aria-label="Account access">
-              <button type="button" class="tab active" id="signup-tab" role="tab" aria-selected="true">Create account</button>
-              <button type="button" class="tab" id="login-tab" role="tab" aria-selected="false">Sign in</button>
-            </div>
-
-            <div id="signup-fields">
-              <label>Username
-                <input type="text" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="carfan123" required />
-              </label>
-            </div>
-
-            <div id="login-fields" hidden>
-              <label>Username
-                <input type="text" name="identity" autocomplete="username" placeholder="Your username" />
-              </label>
-            </div>
-
-            <label>Password
-              <input type="password" name="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
-            </label>
-
-            <p class="form-error" id="auth-error" role="alert"></p>
-            <button class="primary-button" type="submit" id="auth-submit">Create account</button>
-            <p class="storage-notice">Your account and messages are saved only in this browser. They won't sync across devices.</p>
+        <div class="composer-area">
+          <div class="demo-note" id="demo-note" role="status"><span aria-hidden="true">ⓘ</span> Frog AI is a demo. Replies are examples, not generated by ChatGPT.</div>
+          <form class="composer" id="message-form">
+            <label class="sr-only" for="message-input">Message Frog AI</label>
+            <textarea id="message-input" name="message" rows="1" maxlength="2000" placeholder="Ask Frog anything..." autocomplete="off"></textarea>
+            <button class="send-button" id="send-button" type="submit" aria-label="Send message" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+            </button>
           </form>
+          <p class="composer-hint">Enter to send <span>·</span> Shift + Enter for a new line</p>
         </div>
-      </section>
-
-      <section class="chat-layout" id="chat-view" hidden>
-        <aside class="sidebar">
-          <div class="sidebar-brand">
-            <div class="brand-mark small" aria-hidden="true">CC</div>
-            <strong>CarClubChat</strong>
-          </div>
-          <nav class="channel-list" aria-label="Chat channels">
-            <p class="nav-label">CLUB CHANNELS</p>
-            <button class="channel active" data-channel="general"><span>#</span> general</button>
-            <button class="channel" data-channel="car-talk"><span>#</span> car-talk</button>
-            <button class="channel" data-channel="events"><span>#</span> events</button>
-          </nav>
-          <div class="account">
-            <div class="avatar" id="account-avatar">C</div>
-            <div class="account-name">
-              <strong id="account-username"></strong>
-              <span>Local member</span>
-            </div>
-            <button class="logout-button" id="logout-button" title="Sign out" aria-label="Sign out">↪</button>
-          </div>
-        </aside>
-
-        <section class="chat-panel">
-          <header class="chat-header">
-            <div>
-              <h2 id="channel-title"># general</h2>
-              <p>Messages saved in this browser</p>
-            </div>
-            <div class="local-status"><span aria-hidden="true"></span>This browser</div>
-          </header>
-          <div class="messages" id="messages" aria-live="polite"></div>
-          <form class="message-form" id="message-form">
-            <p class="message-error" id="message-error" role="alert" hidden></p>
-            <input id="message-input" name="message" maxlength="2000" autocomplete="off" placeholder="Message #general" aria-label="Message" />
-            <button type="submit" aria-label="Send message">Send</button>
-          </form>
-        </section>
       </section>
     </main>
-    <script src="app.js?v=username-only-2"></script>
+    <script src="app.js?v=frog-ai-2"></script>
   </body>
 </html>
