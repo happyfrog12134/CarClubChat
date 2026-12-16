@@ -12,6 +12,10 @@ npm start
 
 Open http://localhost:3000.
 
+## Publish on Render
+
+The Render Blueprint provisions a Node web service and a persistent disk for member accounts and chat history. The disk requires Render's Starter plan. To deploy, open the [CarClubChat Render Blueprint](https://dashboard.render.com/blueprint/new?repo=https%3A%2F%2Fgithub.com%2Fhappyfrog12134%2FCarClubChat), connect your GitHub account if prompted, and choose **Apply**.
+
 ## Features
 
 - Email, username, and password account creation

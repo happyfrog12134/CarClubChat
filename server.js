@@ -95,7 +95,7 @@ function setSession(res, userId) {
   store.sessions[token] = userId;
   res.setHeader(
     "Set-Cookie",
-    `${COOKIE_NAME}=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}`,
+    `${COOKIE_NAME}=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}${process.env.COOKIE_SECURE === "true" ? "; Secure" : ""}`,
   );
   return token;
 }
@@ -105,7 +105,7 @@ function clearSession(req, res) {
   if (token) delete store.sessions[token];
   res.setHeader(
     "Set-Cookie",
-    `${COOKIE_NAME}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`,
+    `${COOKIE_NAME}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${process.env.COOKIE_SECURE === "true" ? "; Secure" : ""}`,
   );
 }
 
