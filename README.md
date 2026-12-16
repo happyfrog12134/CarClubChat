@@ -1,26 +1,15 @@
 # CarClubChat
 
-A small private community chat for car club members. Members can create accounts with an email, username, and password, then send messages in club channels.
+A browser-only car club chat demo with local account creation and channels.
 
-## Run locally
+## Publish with GitHub Pages
 
-Requires Node.js 20 or newer.
+The GitHub Actions workflow publishes the contents of `public/` whenever changes are pushed to `main`. Enable **Settings → Pages → Build and deployment → GitHub Actions** in the repository to activate publishing.
+
+Accounts and messages are stored only in the browser's local storage. They do not sync across browsers or devices, and clearing browser data removes them. Passwords are stored as salted PBKDF2 hashes; this is a demo, not server-backed account security.
+
+For local testing, serve the `public/` directory with any static web server. For example:
 
 ```bash
-npm start
+python3 -m http.server 3000 --directory public
 ```
-
-Open http://localhost:3000.
-
-## Publish on Render
-
-The Render Blueprint provisions a Node web service and a persistent disk for member accounts and chat history. The disk requires Render's Starter plan. To deploy, open the [CarClubChat Render Blueprint](https://dashboard.render.com/blueprint/new?repo=https%3A%2F%2Fgithub.com%2Fhappyfrog12134%2FCarClubChat), connect your GitHub account if prompted, and choose **Apply**.
-
-## Features
-
-- Email, username, and password account creation
-- Sign-in with email or username
-- Secure password hashing with PBKDF2
-- HTTP-only session cookies
-- General, car-talk, and events channels
-- Persistent JSON data storage in `data/store.json`

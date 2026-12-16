@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111827" />
     <title>CarClubChat</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -18,6 +19,7 @@
 
         <div class="auth-panel">
           <form class="auth-card" id="auth-form">
+            <p class="storage-notice">Your account and club messages stay in this browser and are not shared across devices.</p>
             <div class="tabs" role="tablist" aria-label="Account access">
               <button type="button" class="tab active" id="signup-tab" role="tab" aria-selected="true">Create account</button>
               <button type="button" class="tab" id="login-tab" role="tab" aria-selected="false">Sign in</button>
@@ -80,6 +82,7 @@
           </header>
           <div class="messages" id="messages" aria-live="polite"></div>
           <form class="message-form" id="message-form">
+            <p class="message-error" id="message-error" role="alert" hidden></p>
             <input id="message-input" name="message" maxlength="2000" autocomplete="off" placeholder="Message #general" aria-label="Message" />
             <button type="submit" aria-label="Send message">Send</button>
           </form>
