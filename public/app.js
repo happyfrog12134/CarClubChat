@@ -70,11 +70,13 @@ function hexBytes(hex) {
 
 async function createAccount({ username, password }) {
   const accounts = readStorage(ACCOUNTS_KEY, []);
-  const usernameKey = username.trim().toLowerCase();
-  if (!/^[a-zA-Z0-9_]{3,24}$/.test(username.trim())) {
+  const cleanUsername = String(username ?? "").trim();
+  const cleanPassword = String(password ?? "");
+  const usernameKey = cleanUsername.toLowerCase();
+  if (!/^[a-zA-Z0-9_]{3,24}$/.test(cleanUsername)) {
     throw new Error("Username must be 3-24 characters and contain only letters, numbers, or underscores.");
   }
-  if (password.length < 8) throw new Error("Password must be at least 8 characters.");
+  if (cleanPassword.length < 8) throw new Error("Password must be at least 8 characters.");
   if (accounts.some((account) => account.usernameKey === usernameKey)) {
     throw new Error("That username is already taken in this browser.");
   }
@@ -82,10 +84,10 @@ async function createAccount({ username, password }) {
   const salt = randomSalt();
   const account = {
     id: crypto.randomUUID(),
-    username: username.trim(),
+    username: cleanUsername,
     usernameKey,
     passwordSalt: salt,
-    passwordHash: await passwordHash(password, hexBytes(salt)),
+    passwordHash: await passwordHash(cleanPassword, hexBytes(salt)),
   };
   accounts.push(account);
   writeStorage(ACCOUNTS_KEY, accounts);
@@ -94,11 +96,12 @@ async function createAccount({ username, password }) {
 }
 
 async function signIn(identity, password) {
-  const identityKey = identity.trim().toLowerCase();
+  const identityKey = String(identity ?? "").trim().toLowerCase();
+  const cleanPassword = String(password ?? "");
   const account = readStorage(ACCOUNTS_KEY, []).find(
     (item) => item.usernameKey === identityKey,
   );
-  if (!account || await passwordHash(password, hexBytes(account.passwordSalt)) !== account.passwordHash) {
+  if (!account || await passwordHash(cleanPassword, hexBytes(account.passwordSalt)) !== account.passwordHash) {
     throw new Error("Invalid username or password.");
   }
   writeStorage(SESSION_KEY, account.id);
