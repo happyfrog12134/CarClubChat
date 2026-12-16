@@ -7,6 +7,12 @@
     <meta name="description" content="A cozy corner for car clubs to talk cars and share plans." />
     <title>CarClubChat</title>
     <link rel="icon" href="data:," />
+    <base href="/" />
+    <script>
+      if (location.hostname === "happyfrog12134.github.io") {
+        document.querySelector("base").href = "/CarClubChat/";
+      }
+    </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
