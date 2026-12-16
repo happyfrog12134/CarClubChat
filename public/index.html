@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#111827" />
+    <meta name="theme-color" content="#0b1018" />
+    <meta name="description" content="A cozy corner for car clubs to talk cars and share plans." />
     <title>CarClubChat</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/styles.css" />
@@ -13,13 +14,14 @@
       <section class="auth-layout" id="auth-view">
         <div class="brand-panel">
           <div class="brand-mark" aria-hidden="true">CC</div>
-          <p class="eyebrow">MEMBER COMMUNITY</p>
-          <h1>Talk cars.<br />Plan meets.<br />Stay connected.</h1>
+          <p class="eyebrow">YOUR CLUB, YOUR CORNER</p>
+          <h1>Built around cars.<br />Connected by community.</h1>
+          <p class="brand-description">Swap stories, talk builds, and make plans with the people who love the drive as much as you do.</p>
         </div>
 
         <div class="auth-panel">
           <form class="auth-card" id="auth-form">
-            <p class="storage-notice">Your account and club messages stay in this browser and are not shared across devices.</p>
+            <p class="storage-notice">Your account and messages are saved only in this browser. They won't sync across devices.</p>
             <div class="tabs" role="tablist" aria-label="Account access">
               <button type="button" class="tab active" id="signup-tab" role="tab" aria-selected="true">Create account</button>
               <button type="button" class="tab" id="login-tab" role="tab" aria-selected="false">Sign in</button>
@@ -57,7 +59,7 @@
             <strong>CarClubChat</strong>
           </div>
           <nav class="channel-list" aria-label="Chat channels">
-            <p class="nav-label">CHANNELS</p>
+            <p class="nav-label">CLUB CHANNELS</p>
             <button class="channel active" data-channel="general"><span>#</span> general</button>
             <button class="channel" data-channel="car-talk"><span>#</span> car-talk</button>
             <button class="channel" data-channel="events"><span>#</span> events</button>
@@ -66,7 +68,7 @@
             <div class="avatar" id="account-avatar">C</div>
             <div class="account-name">
               <strong id="account-username"></strong>
-              <span>Member</span>
+              <span>Local member</span>
             </div>
             <button class="logout-button" id="logout-button" title="Sign out" aria-label="Sign out">↪</button>
           </div>
@@ -76,9 +78,9 @@
           <header class="chat-header">
             <div>
               <h2 id="channel-title"># general</h2>
-              <p>Club-wide conversation</p>
+              <p>Messages saved in this browser</p>
             </div>
-            <button class="members-button" type="button">Members</button>
+            <div class="local-status"><span aria-hidden="true"></span>This browser</div>
           </header>
           <div class="messages" id="messages" aria-live="polite"></div>
           <form class="message-form" id="message-form">
