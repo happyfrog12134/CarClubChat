@@ -68,20 +68,13 @@ function hexBytes(hex) {
   return new Uint8Array(hex.match(/.{2}/g).map((part) => Number.parseInt(part, 16)));
 }
 
-async function createAccount({ email, username, password }) {
+async function createAccount({ username, password }) {
   const accounts = readStorage(ACCOUNTS_KEY, []);
-  const emailKey = email.trim().toLowerCase();
   const usernameKey = username.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailKey)) {
-    throw new Error("Enter a valid email address.");
-  }
   if (!/^[a-zA-Z0-9_]{3,24}$/.test(username.trim())) {
     throw new Error("Username must be 3-24 characters and contain only letters, numbers, or underscores.");
   }
   if (password.length < 8) throw new Error("Password must be at least 8 characters.");
-  if (accounts.some((account) => account.emailKey === emailKey)) {
-    throw new Error("An account with this email already exists in this browser.");
-  }
   if (accounts.some((account) => account.usernameKey === usernameKey)) {
     throw new Error("That username is already taken in this browser.");
   }
@@ -89,8 +82,6 @@ async function createAccount({ email, username, password }) {
   const salt = randomSalt();
   const account = {
     id: crypto.randomUUID(),
-    email: emailKey,
-    emailKey,
     username: username.trim(),
     usernameKey,
     passwordSalt: salt,
@@ -105,10 +96,10 @@ async function createAccount({ email, username, password }) {
 async function signIn(identity, password) {
   const identityKey = identity.trim().toLowerCase();
   const account = readStorage(ACCOUNTS_KEY, []).find(
-    (item) => item.emailKey === identityKey || item.usernameKey === identityKey,
+    (item) => item.usernameKey === identityKey,
   );
   if (!account || await passwordHash(password, hexBytes(account.passwordSalt)) !== account.passwordHash) {
-    throw new Error("Invalid email, username, or password.");
+    throw new Error("Invalid username or password.");
   }
   writeStorage(SESSION_KEY, account.id);
   return account;
@@ -194,7 +185,6 @@ authForm.addEventListener("submit", async (event) => {
   try {
     const account = mode === "signup"
       ? await createAccount({
-          email: form.get("email"),
           username: form.get("username"),
           password: form.get("password"),
         })
