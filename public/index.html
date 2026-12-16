@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111827" />
+    <title>CarClubChat</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <section class="auth-layout" id="auth-view">
+        <div class="brand-panel">
+          <div class="brand-mark" aria-hidden="true">CC</div>
+          <p class="eyebrow">MEMBER COMMUNITY</p>
+          <h1>Talk cars.<br />Plan meets.<br />Stay connected.</h1>
+        </div>
+
+        <div class="auth-panel">
+          <form class="auth-card" id="auth-form">
+            <div class="tabs" role="tablist" aria-label="Account access">
+              <button type="button" class="tab active" id="signup-tab" role="tab" aria-selected="true">Create account</button>
+              <button type="button" class="tab" id="login-tab" role="tab" aria-selected="false">Sign in</button>
+            </div>
+
+            <div id="signup-fields">
+              <label>Email
+                <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
+              </label>
+              <label>Username
+                <input type="text" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="carfan123" required />
+              </label>
+            </div>
+
+            <div id="login-fields" hidden>
+              <label>Email or username
+                <input type="text" name="identity" autocomplete="username" placeholder="Email or username" />
+              </label>
+            </div>
+
+            <label>Password
+              <input type="password" name="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
+            </label>
+
+            <p class="form-error" id="auth-error" role="alert"></p>
+            <button class="primary-button" type="submit" id="auth-submit">Create account</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="chat-layout" id="chat-view" hidden>
+        <aside class="sidebar">
+          <div class="sidebar-brand">
+            <div class="brand-mark small" aria-hidden="true">CC</div>
+            <strong>CarClubChat</strong>
+          </div>
+          <nav class="channel-list" aria-label="Chat channels">
+            <p class="nav-label">CHANNELS</p>
+            <button class="channel active" data-channel="general"><span>#</span> general</button>
+            <button class="channel" data-channel="car-talk"><span>#</span> car-talk</button>
+            <button class="channel" data-channel="events"><span>#</span> events</button>
+          </nav>
+          <div class="account">
+            <div class="avatar" id="account-avatar">C</div>
+            <div class="account-name">
+              <strong id="account-username"></strong>
+              <span>Member</span>
+            </div>
+            <button class="logout-button" id="logout-button" title="Sign out" aria-label="Sign out">↪</button>
+          </div>
+        </aside>
+
+        <section class="chat-panel">
+          <header class="chat-header">
+            <div>
+              <h2 id="channel-title"># general</h2>
+              <p>Club-wide conversation</p>
+            </div>
+            <button class="members-button" type="button">Members</button>
+          </header>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <form class="message-form" id="message-form">
+            <input id="message-input" name="message" maxlength="2000" autocomplete="off" placeholder="Message #general" aria-label="Message" />
+            <button type="submit" aria-label="Send message">Send</button>
+          </form>
+        </section>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
