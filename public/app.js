@@ -7,6 +7,7 @@ const signupFields = document.querySelector("#signup-fields");
 const loginFields = document.querySelector("#login-fields");
 const authError = document.querySelector("#auth-error");
 const authSubmit = document.querySelector("#auth-submit");
+const authTitle = document.querySelector("#auth-title");
 const messageForm = document.querySelector("#message-form");
 const messageInput = document.querySelector("#message-input");
 const messageError = document.querySelector("#message-error");
@@ -42,6 +43,7 @@ function setMode(nextMode) {
   signupFields.querySelectorAll("input").forEach((input) => { input.required = isSignup; });
   loginFields.querySelector("input").required = !isSignup;
   authSubmit.textContent = isSignup ? "Create account" : "Sign in";
+  authTitle.textContent = isSignup ? "Join the conversation" : "Welcome back";
   authError.textContent = "";
   authForm.elements.password.autocomplete = isSignup ? "new-password" : "current-password";
   authForm.elements.password.placeholder = isSignup ? "At least 8 characters" : "Your password";
